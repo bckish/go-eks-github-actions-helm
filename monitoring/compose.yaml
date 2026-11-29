@@ -1,0 +1,16 @@
+services:
+  api:
+    build: ..
+    environment:
+      APP_VERSION: monitoring-lab
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command: [--config.file=/etc/prometheus/prometheus.yml, --storage.tsdb.path=/prometheus]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./rules.yml:/etc/prometheus/rules.yml:ro
+  probe:
+    image: python:3.13-alpine
+    profiles: [verification]
+    volumes:
+      - ./verify.py:/verify.py:ro

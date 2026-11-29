@@ -1,0 +1,9 @@
+groups:
+  - name: synthetic-lab
+    rules:
+      - alert: SyntheticHTTPNotFound
+        expr: sum(go_api_http_requests_total{route="other",code="404"}) >= 2
+        labels:
+          severity: info
+        annotations:
+          summary: Synthetic route-error threshold reached
