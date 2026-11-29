@@ -27,7 +27,7 @@ func handler(version string) http.Handler {
 	mux.HandleFunc("GET /version", func(w http.ResponseWriter, _ *http.Request) {
 		reply(w, map[string]string{"service": "go-eks-api", "version": version})
 	})
-	return mux
+	return instrument(mux)
 }
 
 func main() {

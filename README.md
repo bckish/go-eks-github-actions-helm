@@ -49,3 +49,15 @@ CI validates formatting, race tests, container build and Helm rendering. It does
 - Docker: build succeeded, the version endpoint returned the supplied version, and runtime UID/GID was `10001:10001`.
 - Kind Kubernetes v1.34.3: Helm chart installed successfully, two replicas Ready, and the ClusterIP service returned the expected version via local port forwarding.
 - No EKS resources or registry pushes were performed.
+
+## Local application metrics and alerting
+
+`GET /metrics` exposes request counters and cumulative duration per fixed route/status label. Unknown paths are grouped under `other` and the metrics scrape endpoint is not counted; raw request paths and payloads are not recorded. The standard-library implementation is concurrency-safe and intentionally limited to these simple counters.
+
+```bash
+go vet ./...
+go test -race -cover ./...
+bash monitoring/verify.sh
+```
+
+The isolated Compose test builds the Go API, runs Prometheus v3.16.0 with no published ports, validates the alert rule, sends synthetic success and 404 requests, and checks the real Prometheus query API for the expected counters and firing alert. Verified 29 November 2026: Go vet/race passed at 75% statement coverage, both synthetic misses were counted under `other`, the successful route was scraped and `SyntheticHTTPNotFound` fired. No Alertmanager, notification, production SLO or external telemetry is configured. The cumulative-count alert is an educational fixture, not a production error-rate rule. See [Prometheus alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/).

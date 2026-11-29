@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -30,5 +31,23 @@ func TestEndpoints(t *testing.T) {
 		if w.Code != tc.code {
 			t.Fatalf("%s %s: got %d", tc.method, tc.path, w.Code)
 		}
+	}
+}
+
+func TestMetricsBoundedRouteLabels(t *testing.T) {
+	h := handler("metrics")
+	for _, path := range []string{"/version", "/version", "/secret-placeholder-one", "/secret-placeholder-two"} {
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, path, nil))
+	}
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/metrics", nil))
+	text := w.Body.String()
+	for _, expected := range []string{`go_api_http_requests_total{route="/version",code="200"} 2`, `go_api_http_requests_total{route="other",code="404"} 2`} {
+		if !strings.Contains(text, expected) {
+			t.Fatalf("missing %q in %s", expected, text)
+		}
+	}
+	if strings.Contains(text, "secret-placeholder") || strings.Contains(text, `route="/metrics"`) {
+		t.Fatal("unexpected raw or scrape path in metrics")
 	}
 }
