@@ -16,3 +16,4 @@ jobs:
       - run: docker build -t go-eks-api:ci .
       - run: helm lint chart && helm template go-lab chart > /dev/null
       - run: bash monitoring/verify.sh
+      - run: bash monitoring/full/verify.sh

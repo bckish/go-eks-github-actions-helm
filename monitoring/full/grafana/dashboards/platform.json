@@ -1,0 +1,9 @@
+{
+  "uid": "local-platform", "title": "Local server, database and Go API", "schemaVersion": 41,
+  "tags": ["local", "synthetic"], "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "stat", "title": "Linux fixture memory bytes", "gridPos": {"x": 0, "y": 0, "w": 8, "h": 6}, "datasource": {"type": "prometheus", "uid": "local-platform"}, "targets": [{"refId": "A", "expr": "node_memory_MemTotal_bytes", "instant": true}]},
+    {"id": 2, "type": "stat", "title": "PostgreSQL reachable", "gridPos": {"x": 8, "y": 0, "w": 8, "h": 6}, "datasource": {"type": "prometheus", "uid": "local-platform"}, "targets": [{"refId": "A", "expr": "pg_up", "instant": true}]},
+    {"id": 3, "type": "stat", "title": "Go API version requests", "gridPos": {"x": 16, "y": 0, "w": 8, "h": 6}, "datasource": {"type": "prometheus", "uid": "local-platform"}, "targets": [{"refId": "A", "expr": "sum(go_api_http_requests_total{route=\"/version\",code=\"200\"})", "instant": true}]}
+  ]
+}

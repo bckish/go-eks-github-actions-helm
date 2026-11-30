@@ -1,0 +1,40 @@
+services:
+  api:
+    build: ../..
+    environment: {APP_VERSION: metrics-lab}
+  db:
+    image: postgres:16.16-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_DB: lab
+      POSTGRES_PASSWORD: '${LAB_DB_PASSWORD:?}'
+      LAB_EXPORTER_PASSWORD: '${LAB_EXPORTER_PASSWORD:?}'
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.20.1
+    environment:
+      DATA_SOURCE_NAME: 'postgresql://metrics:${LAB_EXPORTER_PASSWORD:?}@db:5432/lab?sslmode=disable'
+  node-exporter:
+    image: prom/node-exporter:v1.12.1
+    command: [--collector.disable-defaults, --collector.cpu, --collector.meminfo, --collector.loadavg]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+  grafana:
+    image: grafana/grafana:13.3.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: '${LAB_GRAFANA_PASSWORD:?}'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+  probe:
+    image: python:3.13-alpine
+    profiles: [verification]
+    environment: {LAB_GRAFANA_PASSWORD: '${LAB_GRAFANA_PASSWORD:?}'}
+    volumes:
+      - ./verify.py:/verify.py:ro
