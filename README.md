@@ -61,3 +61,13 @@ bash monitoring/verify.sh
 ```
 
 The isolated Compose test builds the Go API, runs Prometheus v3.16.0 with no published ports, validates the alert rule, sends synthetic success and 404 requests, and checks the real Prometheus query API for the expected counters and firing alert. Verified 29 November 2026: Go vet/race passed at 75% statement coverage, both synthetic misses were counted under `other`, the successful route was scraped and `SyntheticHTTPNotFound` fired. No Alertmanager, notification, production SLO or external telemetry is configured. The cumulative-count alert is an educational fixture, not a production error-rate rule. See [Prometheus alerting rules](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/).
+
+## Integrated server, database and application monitoring
+
+```bash
+bash monitoring/full/verify.sh
+```
+
+The optional local Compose project runs the Go service, PostgreSQL 16.16, PostgreSQL Exporter 0.20.1, Node Exporter 1.12.1, Prometheus and Grafana. The exporter uses a separately generated, non-superuser database role granted `pg_monitor`; the script initializes it after the disposable database is ready. The node exporter collects Linux CPU, memory and load metrics visible inside the Docker VM/container, without host mounts, Docker socket, host networking or elevated capabilities. All services are internal and the lab uses a randomly generated Grafana administrator password.
+
+Verified 30 November 2026: all three scrape targets were up; real Linux memory/CPU series, PostgreSQL `pg_up=1` and exactly one successful Go version request were returned by Prometheus and Grafana's authenticated data-source proxy. The three-panel dashboard provisioned successfully. The monitoring role was not a superuser or role administrator and an application-table write was refused. The first test revealed a Docker Desktop mounted-script execution issue; explicit initialization after database readiness corrected it and the full test passed. No real Mac host metrics, production database, external monitoring, long-term storage or SLA is claimed. CI repeats the fixture.
